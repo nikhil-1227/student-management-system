@@ -3,16 +3,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Student Management System</title>
+  <meta name="theme-color" content="#4f46e5">
+  <title>Prabhat Engineering College - Student Management System</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
   <!-- ============ LOGIN ============ -->
   <div id="loginScreen">
+    <button type="button" class="icon-btn login-theme" id="themeBtn2" title="Dark / Light">🌓</button>
     <form id="loginForm" class="login-box">
-      <h1>🎓 Student Management</h1>
-      <p>Login to continue</p>
+      <h1>🎓 Prabhat Engineering College</h1>
+      <p>Kanpur Dehat, Uttar Pradesh<br><small>Student Management System</small></p>
       <input id="lUser" placeholder="Username" autocomplete="username" required>
       <input id="lPass" type="password" placeholder="Password" autocomplete="current-password" required>
       <button class="btn" type="submit" id="loginBtn" disabled>Loading...</button>
@@ -22,6 +24,7 @@
         <span>Admin → <code>admin</code> / <code>admin123</code></span>
         <span>Teacher → <code>teacher</code> / <code>teacher123</code></span>
         <span>Student → <code>cse001</code> / <code>student123</code></span>
+        <small>Password bhool gaye? Admin se reset karwao.</small>
       </div>
     </form>
   </div>
@@ -30,13 +33,20 @@
   <div id="app" hidden>
     <header>
       <div>
-        <h1>🎓 Student Management System</h1>
-        <p>HTML • CSS • JavaScript • SQL (SQLite)</p>
+        <h1>🎓 Prabhat Engineering College</h1>
+        <p>Kanpur Dehat, Uttar Pradesh</p>
       </div>
       <div class="head-actions">
         <span id="userInfo" class="user-badge"></span>
         <button class="icon-btn" id="themeBtn" title="Dark / Light">🌓</button>
-        <button class="icon-btn" id="logoutBtn" title="Logout">⏻ Logout</button>
+        <div class="menu-wrap">
+          <button class="icon-btn menu-btn" id="menuBtn" aria-label="Menu" aria-haspopup="true" aria-expanded="false" title="Menu"><span></span><span></span><span></span></button>
+          <div class="menu" id="menuDrop" hidden>
+            <div class="menu-user" id="menuUser"></div>
+            <button type="button" id="menuPw">🔑 Change Password</button>
+            <button type="button" id="menuLogout">🚪 Logout</button>
+          </div>
+        </div>
       </div>
     </header>
 
@@ -45,11 +55,10 @@
       <button class="tab" data-page="myprofile"  data-roles="student">🙋 My Profile</button>
       <button class="tab" data-page="students"   data-roles="admin,teacher">👨‍🎓 Students</button>
       <button class="tab" data-page="courses"    data-roles="admin">📚 Courses</button>
+      <button class="tab" data-page="subjects"   data-roles="admin">📖 Subjects</button>
       <button class="tab" data-page="marks"      data-roles="admin,teacher">📝 Marks</button>
       <button class="tab" data-page="attendance" data-roles="admin,teacher">📅 Attendance</button>
       <button class="tab" data-page="users"      data-roles="admin">🔑 Users</button>
-      <button class="tab" data-page="console"    data-roles="admin">💻 SQL Console</button>
-      <button class="tab" data-page="account"    data-roles="admin,teacher,student">👤 Account</button>
     </nav>
 
     <main>
@@ -136,26 +145,69 @@
         </div>
       </section>
 
+      <!-- SUBJECTS (admin) -->
+      <section id="subjects" class="page">
+        <div class="box">
+          <h2 id="subjectTitle">Add Subject</h2>
+          <form id="subjectForm">
+            <input type="hidden" id="subid">
+            <select id="subCourse" required></select>
+            <select id="subSem" required></select>
+            <input id="subName" placeholder="Subject Name" maxlength="60" required>
+            <input id="subCode" placeholder="Subject Code (e.g. CS301)" maxlength="12" required>
+            <input id="subTeacher" placeholder="Teacher Name" maxlength="60" required>
+            <div class="form-actions">
+              <button type="submit" class="btn" id="saveSubject">Add Subject</button>
+              <button type="button" class="btn grey" id="cancelSubject" hidden>Cancel</button>
+            </div>
+          </form>
+        </div>
+        <div class="box">
+          <h2>All Subjects <span class="count" id="subjectCount"></span></h2>
+          <div class="toolbar">
+            <select id="subFilterCourse"></select>
+            <select id="subFilterSem"></select>
+          </div>
+          <div class="scroll"><table id="subjectTable"></table></div>
+        </div>
+      </section>
+
       <!-- MARKS -->
       <section id="marks" class="page">
         <div class="box">
-          <h2 id="markTitle">Add Marks</h2>
+          <h2>Add / Update Marks</h2>
           <form id="markForm">
-            <input type="hidden" id="mid">
             <select id="mstudent" required></select>
-            <input id="msubject" placeholder="Subject" required>
-            <input id="mmarks" type="number" min="0" max="100" placeholder="Marks (0-100)" required>
-            <button type="submit" class="btn" id="saveMark">Add</button>
-            <button type="button" class="btn grey" id="cancelMark">Cancel</button>
+            <select id="msubject" required disabled></select>
+            <input id="mmarks" type="number" min="0" max="100" step="1" placeholder="Marks (0-100)" required>
+            <button type="submit" class="btn" id="saveMark">Add Marks</button>
           </form>
+          <p id="markHint" class="hint"></p>
         </div>
+
+        <div class="box admin-only" id="bulkBox">
+          <h2>📥 Bulk Marks Entry <span class="count">Admin</span></h2>
+          <div class="toolbar">
+            <select id="bulkCourse"></select>
+            <select id="bulkSem"></select>
+            <select id="bulkSubject"></select>
+          </div>
+          <p id="bulkInfo" class="hint">Course, semester aur subject chuno, phir sab students ke marks ek saath bharo. Khaali chhode gaye marks change nahi hote.</p>
+          <div class="scroll"><table id="bulkTable"></table></div>
+          <div class="form-actions"><button class="btn" id="bulkSave" hidden>💾 Save All Marks</button></div>
+        </div>
+
         <div class="box">
           <h2>Result Summary</h2>
           <div class="toolbar"><button class="btn" id="exportResult">⬇ Export Result CSV</button></div>
           <div class="scroll"><table id="resultTable"></table></div>
         </div>
         <div class="box">
-          <h2>All Marks</h2>
+          <h2>All Marks <span class="count" id="markCount"></span></h2>
+          <div class="toolbar">
+            <select id="markFilterStudent"></select>
+            <select id="markFilterSem"></select>
+          </div>
           <div class="scroll"><table id="markTable"></table></div>
         </div>
       </section>
@@ -168,8 +220,8 @@
             <input id="attDate" type="date">
             <button class="btn grey" id="allPresent">All Present</button>
             <button class="btn grey" id="allAbsent">All Absent</button>
-            <button class="btn" id="saveAtt">💾 Save Attendance</button>
           </div>
+          <p class="hint">Present ya Absent button dabate hi attendance turant save ho jaati hai.</p>
           <div class="scroll"><table id="attTable"></table></div>
         </div>
         <div class="box">
@@ -200,50 +252,26 @@
           <div class="scroll"><table id="userTable"></table></div>
         </div>
       </section>
-
-      <!-- SQL CONSOLE -->
-      <section id="console" class="page">
-        <div class="box">
-          <h2>SQL Console</h2>
-          <div class="toolbar">
-            <select id="sqlSamples">
-              <option value="">— Sample queries —</option>
-              <option>SELECT * FROM students;</option>
-              <option>SELECT s.name, c.course_name FROM students s JOIN courses c ON s.course_id = c.course_id;</option>
-              <option>SELECT s.name, ROUND(AVG(m.marks),1) AS avg_marks FROM students s JOIN marks m ON s.student_id = m.student_id GROUP BY s.student_id ORDER BY avg_marks DESC;</option>
-              <option>SELECT s.name, ROUND(100.0*SUM(a.status='Present')/COUNT(*),1) AS att_percent FROM students s JOIN attendance a ON s.student_id=a.student_id GROUP BY s.student_id;</option>
-              <option>SELECT name FROM students WHERE student_id IN (SELECT student_id FROM marks GROUP BY student_id HAVING AVG(marks) > (SELECT AVG(marks) FROM marks));</option>
-              <option>SELECT u.username, u.role, s.roll_no FROM users u LEFT JOIN students s ON u.student_id = s.student_id;</option>
-            </select>
-          </div>
-          <textarea id="sqlInput" rows="5">SELECT s.name, c.course_name
-FROM students s
-JOIN courses c ON s.course_id = c.course_id;</textarea>
-          <button class="btn" id="runSql">▶ Run Query</button>
-          <button class="btn grey" id="backupDb">⬇ Backup DB</button>
-          <label class="btn grey filebtn">⬆ Restore DB<input type="file" id="restoreDb" accept=".sqlite,.db" hidden></label>
-          <button class="btn red" id="resetDb">Reset Database</button>
-          <p id="sqlMsg"></p>
-          <div class="scroll"><table id="sqlResult"></table></div>
-        </div>
-      </section>
-
-      <!-- ACCOUNT -->
-      <section id="account" class="page">
-        <div class="box narrow">
-          <h2>My Account</h2>
-          <p id="accountInfo" class="muted"></p>
-          <form id="pwForm">
-            <input id="pwOld" type="password" placeholder="Current password" autocomplete="current-password" required>
-            <input id="pwNew" type="password" placeholder="New password (min 6)" minlength="6" autocomplete="new-password" required>
-            <input id="pwNew2" type="password" placeholder="Confirm new password" minlength="6" autocomplete="new-password" required>
-            <button class="btn" type="submit">Change Password</button>
-          </form>
-        </div>
-      </section>
     </main>
 
     <footer>Made by Nikhil • B.Tech CSE • Live Project</footer>
+  </div>
+
+  <!-- ============ CHANGE PASSWORD ============ -->
+  <div id="pwModal" class="overlay" hidden>
+    <div class="dialog">
+      <h2>🔑 Change Password</h2>
+      <p id="accountInfo" class="muted"></p>
+      <form id="pwForm">
+        <input id="pwOld" type="password" placeholder="Current password" autocomplete="current-password" required>
+        <input id="pwNew" type="password" placeholder="New password (min 6)" minlength="6" autocomplete="new-password" required>
+        <input id="pwNew2" type="password" placeholder="Confirm new password" minlength="6" autocomplete="new-password" required>
+        <div class="form-actions">
+          <button class="btn" type="submit">Change Password</button>
+          <button class="btn grey" type="button" id="pwCancel">Cancel</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- ============ REPORT CARD (print / save as PDF) ============ -->
