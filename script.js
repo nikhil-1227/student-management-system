@@ -674,7 +674,7 @@ $("subjectForm").addEventListener("submit", (e) => {
   const maxSem = courseSemesters(course);
   const unchanged = cur && cur.course_id === course && cur.semester === sem;
   if (!Number.isInteger(sem) || sem < 1) return toast("Select a semester");
-  if (sem > maxSem && !unchanged) return toast(`Is course me sirf ${maxSem} semesters hain`);
+  if (sem > maxSem && !unchanged) return toast(`This course has only ${maxSem} semesters`);
   if (name.length < 2) return toast("Enter the subject name");
   if (!/^[A-Z0-9._-]{2,12}$/.test(code)) return toast("Subject code: 2-12 letters/numbers (e.g. CS301)");
   let teacherName = null;
@@ -742,7 +742,7 @@ function canMarkSubject(subjectId) {
   if (!allow("teacher")) return false;
   return all("SELECT 1 FROM subjects WHERE subject_id=? AND teacher_id=?", [Number(subjectId), session.userId]).length > 0;
 }
-function denyOwn() { toast("Aap sirf apne subject ke marks bhar/badal sakte ho"); }
+function denyOwn() { toast("You can enter marks only for your own subjects"); }
 
 function resultRows() {
   return all(`SELECT s.student_id, s.name, s.roll_no, COUNT(m.mark_id) AS subjects,
@@ -793,7 +793,7 @@ function fillMarkSubjects() {
   if (allow("teacher")) { sql += " AND teacher_id = ?"; params.push(session.userId); }
   const subs = all(sql + " ORDER BY semester, subject_name", params);
   const cur = sel.value;
-  if (!subs.length) return empty(allow("teacher") ? "Is student ke course me aapka koi subject nahi" : "No subjects for this course (admin must add)");
+  if (!subs.length) return empty(allow("teacher") ? "You have no subject in this student's course" : "No subjects for this course (admin must add)");
   let html = '<option value="">Select Subject</option>', lastSem = null;
   subs.forEach((s) => {
     if (s.semester !== lastSem) { if (lastSem !== null) html += "</optgroup>"; html += `<optgroup label="Semester ${s.semester}">`; lastSem = s.semester; }
@@ -903,7 +903,7 @@ function renderBulk() {
   }
   const cur = $("bulkSubject").value;
   $("bulkSubject").innerHTML = (course && sem
-      ? (subs.length ? '<option value="">Select Subject</option>' : `<option value="">${teacher ? "Is semester me aapka koi subject nahi" : "No subjects in this semester"}</option>`)
+      ? (subs.length ? '<option value="">Select Subject</option>' : `<option value="">${teacher ? "You have no subject in this semester" : "No subjects in this semester"}</option>`)
       : '<option value="">Select Subject</option>') +
     subs.map((s) => `<option value="${s.subject_id}">${esc(s.subject_code)} - ${esc(s.subject_name)}</option>`).join("");
   if ([...$("bulkSubject").options].some((o) => o.value === cur)) $("bulkSubject").value = cur;
@@ -1142,7 +1142,7 @@ function approveRequest(id) {
         db.run("DELETE FROM signup_requests WHERE request_id=?", [id]);
       });
     }
-    toast(`${r.full_name} approved ✔ - ab login kar sakta hai`);
+    toast(`${r.full_name} approved ✔ - can log in now`);
     markFormKey = ""; bulkKey = "";
     renderAll();
   } catch (err) { toast("Error: " + err.message); }
@@ -1930,7 +1930,7 @@ $("loginForm").addEventListener("submit", (e) => {
     $("lPass").value = "";
     startSession(u);
   } else if (!u && all("SELECT 1 FROM signup_requests WHERE username=? AND password_hash=?", [uname, hashPw(uname, $("lPass").value)]).length) {
-    $("loginErr").textContent = "Aapki signup request abhi pending hai. Admin approve karega tab login kar sakoge.";
+    $("loginErr").textContent = "Your signup request is pending admin approval.";
   } else {
     $("loginErr").textContent = "Wrong username or password";
   }
@@ -1971,27 +1971,27 @@ $("signupForm").addEventListener("submit", (e) => {
   const full = $("suName").value.trim().replace(/\s+/g, " ");
   const pw = $("suPass").value;
   let uname, roll = null, course = null;
-  if (full.length < 3) return suMsg("Apna poora naam likho");
+  if (full.length < 3) return suMsg("Enter your full name");
   if (role === "student") {
     roll = $("suRoll").value.trim().toUpperCase();
     course = Number($("suCourse").value) || null;
     uname = roll.toLowerCase();
     if (!/^[a-z0-9._-]{3,20}$/.test(uname)) return suMsg("Roll no: 3-20 letters/numbers (a-z, 0-9, . _ -)");
-    if (!course) return suMsg("Course select karo");
+    if (!course) return suMsg("Select a course");
     const ph = $("suPhone").value.trim();
-    if (ph && !/^\d{10}$/.test(ph)) return suMsg("Phone 10 digit ka hona chahiye");
+    if (ph && !/^\d{10}$/.test(ph)) return suMsg("Phone number must be 10 digits");
     const ex = all("SELECT student_id FROM students WHERE roll_no = ? COLLATE NOCASE", [roll])[0];
     if (ex && all("SELECT 1 FROM users WHERE student_id=?", [ex.student_id]).length)
-      return suMsg("Is roll no ka login pehle se bana hua hai. Login karo ya admin se password reset karwao.");
+      return suMsg("A login already exists for this roll no. Sign in, or ask the admin to reset the password.");
   } else {
     uname = $("suUser").value.trim().toLowerCase();
     if (!/^[a-z0-9._-]{3,20}$/.test(uname)) return suMsg("Username: 3-20 chars (a-z, 0-9, . _ -)");
   }
-  if (pw.length < 6) return suMsg("Password kam se kam 6 characters ka rakho");
-  if (pw !== $("suPass2").value) return suMsg("Dono password same nahi hain");
-  if (all("SELECT 1 FROM users WHERE username=?", [uname]).length) return suMsg("Ye username pehle se maujood hai");
+  if (pw.length < 6) return suMsg("Password must be at least 6 characters");
+  if (pw !== $("suPass2").value) return suMsg("Passwords do not match");
+  if (all("SELECT 1 FROM users WHERE username=?", [uname]).length) return suMsg("Username already exists");
   if (all("SELECT 1 FROM signup_requests WHERE username=? OR roll_no = ? COLLATE NOCASE", [uname, roll || ""]).length)
-    return suMsg("Is username / roll no ki request pehle se pending hai");
+    return suMsg("A request with this username / roll no is already pending");
   try {
     run(`INSERT INTO signup_requests (role, full_name, username, password_hash, roll_no, course_id, email, phone, created_at)
          VALUES (?,?,?,?,?,?,?,?,?)`,
@@ -2002,7 +2002,7 @@ $("signupForm").addEventListener("submit", (e) => {
     $("signupModal").hidden = true;
     $("lUser").value = uname;
     $("loginErr").className = "ok";
-    $("loginErr").textContent = "Request bhej di gayi ✔ Admin approve karega tab login kar sakoge.";
+    $("loginErr").textContent = "Request sent. You can sign in after the admin approves it.";
     toast("Signup request sent ✔");
   } catch (err) { suMsg("Error: " + err.message); }
 });
