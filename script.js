@@ -655,7 +655,6 @@ function resetSubjectForm() {
   $("subjectTitle").textContent = "Add Subject";
   $("saveSubject").textContent = "Add Subject";
   $("cancelSubject").hidden = true;
-  $("subTeacherNote").hidden = true;
   if (db) refreshSubSem();
 }
 $("cancelSubject").addEventListener("click", resetSubjectForm);
@@ -720,9 +719,6 @@ function editSubject(id) {
   $("subName").value = s.subject_name;
   $("subCode").value = s.subject_code;
   $("subTeacher").value = s.teacher_id || "";
-  const legacy = !s.teacher_id && s.teacher_name && s.teacher_name !== "Not assigned";
-  $("subTeacherNote").hidden = !legacy;
-  if (legacy) $("subTeacherNote").textContent = `Purana teacher naam: "${s.teacher_name}". Dropdown se registered teacher chuno.`;
   $("subjectTitle").textContent = "Edit Subject";
   $("saveSubject").textContent = "Update Subject";
   $("cancelSubject").hidden = false;
@@ -758,17 +754,6 @@ function renderMarks() {
   fillMarkSubjects();
   setSelect($("markFilterSem"), semOptions("All Semesters"));
 
-  const note = $("teacherNote");
-  if (allow("teacher")) {
-    const mine = all(`SELECT sb.subject_code, sb.subject_name, sb.semester, c.course_name
-                      FROM subjects sb JOIN courses c ON c.course_id = sb.course_id
-                      WHERE sb.teacher_id = ? ORDER BY c.course_name, sb.semester, sb.subject_name`, [session.userId]);
-    note.hidden = false;
-    note.textContent = mine.length
-      ? "Aap in subjects ke marks bhar sakte ho: " + mine.map((m) => `${m.subject_code} (${m.subject_name}, ${m.course_name} Sem ${m.semester})`).join(" • ")
-      : "Abhi aapko koi subject assign nahi hua. Admin se Subjects me aapka naam select karwao.";
-  } else note.hidden = true;
-
   buildTable($("resultTable"), ["Name", "Roll No", "Subjects", "Total", "Average", "Grade", "Result"], resultRows(),
     (r) => `<tr><td>${esc(r.name)}</td><td>${esc(r.roll_no)}</td><td>${r.subjects}</td>
       <td>${r.total}</td><td>${r.avg_marks}</td><td>${grade(r.avg_marks)}</td>
@@ -799,7 +784,7 @@ $("markFilterSem").addEventListener("change", renderMarks);
 function fillMarkSubjects() {
   const sel = $("msubject");
   const sid = Number($("mstudent").value);
-  const empty = (text) => { sel.innerHTML = `<option value="">${text}</option>`; sel.disabled = true; markFormKey = ""; $("markHint").textContent = ""; };
+  const empty = (text) => { sel.innerHTML = `<option value="">${text}</option>`; sel.disabled = true; markFormKey = ""; };
   if (!sid) return empty("Select student first");
   let sql = `SELECT * FROM subjects
              WHERE (course_id = (SELECT course_id FROM students WHERE student_id = ?)
@@ -828,7 +813,6 @@ function onMarkSelection() {
   markFormKey = key;
   if (!sid || !sub) {
     $("saveMark").textContent = "Add Marks";
-    $("markHint").textContent = "";
     $("mmarks").value = "";
     return;
   }
@@ -836,11 +820,9 @@ function onMarkSelection() {
   if (ex) {
     $("mmarks").value = ex.marks;
     $("saveMark").textContent = "Update Marks";
-    $("markHint").textContent = `Marks already entered: ${ex.marks}. Saving will update them (no duplicate).`;
   } else {
     $("mmarks").value = "";
     $("saveMark").textContent = "Add Marks";
-    $("markHint").textContent = "No marks entered yet for this subject.";
   }
 }
 $("mstudent").addEventListener("change", () => { $("msubject").value = ""; markFormKey = ""; fillMarkSubjects(); onMarkSelection(); });
@@ -933,17 +915,13 @@ function drawBulkTable(force) {
   if (!force && key === bulkKey) return;
   bulkKey = key;
   const table = $("bulkTable");
-  const none = (msg) => { table.innerHTML = ""; $("bulkSave").hidden = true; $("bulkInfo").textContent = msg; };
-  const help = allow("teacher")
-    ? "Course, semester aur apna subject chuno, phir sab students ke marks ek saath bharo. Khaali chhode gaye marks change nahi hote."
-    : "Course, semester aur subject chuno, phir sab students ke marks ek saath bharo. Khaali chhode gaye marks change nahi hote.";
-  if (!course || !sem || !sub) return none(help);
+  const none = (msg) => { table.innerHTML = ""; $("bulkSave").hidden = true; };
+  if (!course || !sem || !sub) return none();
   const s = all(`SELECT sb.*, ${TEACHER_EXPR} AS teacher_shown FROM subjects sb WHERE sb.subject_id=?`, [Number(sub)])[0];
-  if (!s || !canMarkSubject(s.subject_id)) return none(help);
+  if (!s || !canMarkSubject(s.subject_id)) return none();
   const students = all(`SELECT st.student_id, st.name, st.roll_no, m.marks
                         FROM students st LEFT JOIN marks m ON m.student_id = st.student_id AND m.subject_id = ?
                         WHERE st.course_id = ? ORDER BY st.roll_no`, [s.subject_id, s.course_id]);
-  $("bulkInfo").textContent = `${s.subject_name} (${s.subject_code}) • Semester ${s.semester} • Teacher: ${s.teacher_shown || "-"} • ${students.length} student(s)`;
   buildTable(table, ["Roll No", "Name", "Marks (0-100)"], students,
     (r) => `<tr><td>${esc(r.roll_no)}</td><td>${esc(r.name)}</td>
       <td><input class="bulk-input" type="number" min="0" max="100" step="1" data-sid="${r.student_id}" data-roll="${esc(r.roll_no)}" value="${r.marks ?? ""}"></td></tr>`);
@@ -1055,7 +1033,6 @@ function renderUsers() {
 function applyUserRole() {
   const st = $("urole").value === "student";
   $("ustudent").hidden = !st;
-  $("userHint").hidden = !st;
 }
 $("urole").addEventListener("change", applyUserRole);
 $("userForm").addEventListener("submit", (e) => {

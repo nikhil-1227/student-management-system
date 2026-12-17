@@ -20,13 +20,6 @@
       <button class="btn" type="submit" id="loginBtn" disabled>Loading...</button>
       <div id="loginErr"></div>
       <button type="button" class="link-btn" id="signupBtn" disabled>✨ New here? Create account (Student / Teacher)</button>
-      <div class="hints">
-        <b>Demo logins</b>
-        <span>Admin → <code>admin</code> / <code>admin123</code></span>
-        <span>Teacher → <code>teacher</code> / <code>teacher123</code> (or <code>teacher2</code>)</span>
-        <span>Student → <code>cse001</code> / <code>student123</code></span>
-        <small>Password bhool gaye? Admin se reset karwao. Naya account admin approve karne ke baad hi chalega.</small>
-      </div>
     </form>
   </div>
 
@@ -102,7 +95,6 @@
               <div class="photo-actions">
                 <label class="btn grey filebtn">📷 Upload Photo<input type="file" id="sphoto" accept="image/*" hidden></label>
                 <button type="button" class="btn grey" id="removePhoto">Remove</button>
-                <small>JPG/PNG, auto-resized</small>
               </div>
             </div>
             <input id="sname" placeholder="Full Name" required>
@@ -110,7 +102,7 @@
             <input id="semail" type="email" placeholder="Email">
             <input id="sphone" placeholder="Phone (10 digits)" pattern="[0-9]{10}" title="10 digit number">
             <select id="scourse" required></select>
-            <label class="check" id="makeLoginWrap"><input type="checkbox" id="makeLogin" checked> Create student login (username = roll no, password = <code>student123</code>)</label>
+            <label class="check" id="makeLoginWrap"><input type="checkbox" id="makeLogin" checked> Create student login</label>
             <div class="form-actions">
               <button type="submit" class="btn" id="saveStudent">Save</button>
               <button type="button" class="btn grey" id="cancelEdit">Cancel</button>
@@ -165,8 +157,6 @@
               <button type="button" class="btn grey" id="cancelSubject" hidden>Cancel</button>
             </div>
           </form>
-          <p id="subTeacherNote" class="hint" hidden></p>
-          <p class="hint">Teacher dropdown me wahi teachers aate hain jinka account bana hua hai (Users tab ya signup approval se). Semester list course ki duration ke hisaab se dikhti hai (2 saal = 4 semester).</p>
         </div>
         <div class="box">
           <h2>All Subjects <span class="count" id="subjectCount"></span></h2>
@@ -188,8 +178,6 @@
             <input id="mmarks" type="number" min="0" max="100" step="1" placeholder="Marks (0-100)" required>
             <button type="submit" class="btn" id="saveMark">Add Marks</button>
           </form>
-          <p id="markHint" class="hint"></p>
-          <p id="teacherNote" class="hint" hidden></p>
         </div>
 
         <div class="box" id="bulkBox">
@@ -199,7 +187,6 @@
             <select id="bulkSem"></select>
             <select id="bulkSubject"></select>
           </div>
-          <p id="bulkInfo" class="hint">Course, semester aur subject chuno, phir sab students ke marks ek saath bharo. Khaali chhode gaye marks change nahi hote.</p>
           <div class="scroll"><table id="bulkTable"></table></div>
           <div class="form-actions"><button class="btn" id="bulkSave" hidden>💾 Save All Marks</button></div>
         </div>
@@ -228,7 +215,6 @@
             <button class="btn grey" id="allPresent">All Present</button>
             <button class="btn grey" id="allAbsent">All Absent</button>
           </div>
-          <p class="hint">Present ya Absent button dabate hi attendance turant save ho jaati hai.</p>
           <div class="scroll"><table id="attTable"></table></div>
         </div>
         <div class="box">
@@ -254,7 +240,6 @@
             <input id="ttRoom" placeholder="Room (e.g. R101)" maxlength="12">
             <button class="btn" type="submit">Add Slot</button>
           </form>
-          <p class="hint">Ek hi course/semester, teacher ya room ke do classes same time par nahi lag sakte. Clash hone par app khud rok deta hai.</p>
         </div>
         <div class="box">
           <h2 id="ttTitle">Weekly Timetable</h2>
@@ -284,7 +269,6 @@
             <input id="exRoom" placeholder="Hall / Room" maxlength="20">
             <button class="btn" type="submit">Schedule Exam</button>
           </form>
-          <p class="hint">Ek subject ka ek exam type (jaise Mid Term) sirf ek baar lag sakta hai. Same course/semester ke do exams same time par nahi lag sakte.</p>
         </div>
         <div class="box">
           <h2>Exam Schedule <span class="count" id="exCount">0</span></h2>
@@ -308,7 +292,6 @@
             <label class="field">Due date <input id="feeDue" type="date" required></label>
             <button class="btn" type="submit">Add Fee</button>
           </form>
-          <p class="hint">"All students" ya poore course ko select karoge to fee sabke liye ek saath lagegi. Jis student ke paas wahi title ki fee pehle se hai, uske liye dobara nahi banegi.</p>
         </div>
         <div class="box admin-only" id="payBox">
           <h2>Record Payment</h2>
@@ -341,7 +324,6 @@
       <section id="users" class="page">
         <div class="box" id="reqBox">
           <h2>📩 Signup Requests <span class="count" id="reqCount">0</span></h2>
-          <p class="hint">Student / teacher ne signup kiya to yahan dikhega. Approve karte hi user add ho jaata hai.</p>
           <div class="scroll"><table id="reqTable"></table></div>
         </div>
         <div class="box">
@@ -358,7 +340,6 @@
             <select id="ustudent" hidden></select>
             <button class="btn" type="submit">Create User</button>
           </form>
-          <p id="userHint" class="hint" hidden>Student login ko uske student record se jodna zaroori hai, tabhi wo apni profile, marks aur attendance dekh paayega. List me sirf wo students hain jinka login abhi nahi bana.</p>
         </div>
         <div class="box">
           <h2>All Users <span class="count" id="userCount"></span></h2>
@@ -374,7 +355,6 @@
   <div id="signupModal" class="overlay" hidden>
     <div class="dialog">
       <h2>✨ Create Account</h2>
-      <p class="muted">Request bhejo. Admin approve karega tabhi login chalega.</p>
       <form id="signupForm" novalidate>
         <select id="suRole" aria-label="Account type">
           <option value="student">I am a Student</option>

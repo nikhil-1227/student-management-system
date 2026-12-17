@@ -4,15 +4,14 @@ Kanpur Dehat, Uttar Pradesh
 A complete role-based project built with **HTML, CSS, JavaScript and SQL (SQLite)**.
 SQLite runs inside the browser using [sql.js](https://github.com/sql-js/sql.js) (WebAssembly, bundled in `/lib`), so it needs **no server** and works on GitHub Pages.
 
-## Demo logins
-| Role    | Username  | Password     | Can do |
-|---------|-----------|--------------|--------|
-| Admin   | `admin`   | `admin123`   | Everything: students, photos, courses, **subjects**, marks (single + bulk), attendance, **fees, timetable, exams**, users |
-| Teacher | `teacher` / `teacher2` | `teacher123` | View students and reports, mark attendance, add/update marks **only for his own subjects** (single + bulk), view own timetable and exams |
-| Student | `cse001`  | `student123` | View own profile, semester-wise marks, grade, rank, attendance; print own report card; view own **fees, receipts, timetable and exams** |
+## Roles
+| Role    | Can do |
+|---------|--------|
+| Admin   | Everything: students, photos, courses, subjects, marks (single + bulk), attendance, fees, timetable, exams, users and signup approvals |
+| Teacher | View students and reports, mark attendance, add / update marks only for his own subjects (single + bulk), view own timetable and exams |
+| Student | View own profile, semester-wise marks, grade, rank, attendance; print own report card; view own fees, receipts, timetable and exams |
 
-Every student gets a login automatically (username = roll number in lowercase, password `student123`).
-Use the **three-line menu (☰)** in the header to **change your password** or **log out**. Forgot a password? Admin can reset it in the **Users** tab.
+Accounts are created by the admin (Users tab), or a student / teacher can request one from the login page and the admin approves it. The ☰ menu in the header has **Change Password** and **Logout**; the admin can reset any password in the Users tab.
 
 ## Features
 - Role-based login (admin / teacher / student), passwords stored as SHA-256 hashes
