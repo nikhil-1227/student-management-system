@@ -19,12 +19,13 @@
       <input id="lPass" type="password" placeholder="Password" autocomplete="current-password" required>
       <button class="btn" type="submit" id="loginBtn" disabled>Loading...</button>
       <div id="loginErr"></div>
+      <button type="button" class="link-btn" id="signupBtn" disabled>✨ New here? Create account (Student / Teacher)</button>
       <div class="hints">
         <b>Demo logins</b>
         <span>Admin → <code>admin</code> / <code>admin123</code></span>
-        <span>Teacher → <code>teacher</code> / <code>teacher123</code></span>
+        <span>Teacher → <code>teacher</code> / <code>teacher123</code> (or <code>teacher2</code>)</span>
         <span>Student → <code>cse001</code> / <code>student123</code></span>
-        <small>Password bhool gaye? Admin se reset karwao.</small>
+        <small>Password bhool gaye? Admin se reset karwao. Naya account admin approve karne ke baad hi chalega.</small>
       </div>
     </form>
   </div>
@@ -58,7 +59,10 @@
       <button class="tab" data-page="subjects"   data-roles="admin">📖 Subjects</button>
       <button class="tab" data-page="marks"      data-roles="admin,teacher">📝 Marks</button>
       <button class="tab" data-page="attendance" data-roles="admin,teacher">📅 Attendance</button>
-      <button class="tab" data-page="users"      data-roles="admin">🔑 Users</button>
+      <button class="tab" data-page="timetable"  data-roles="admin,teacher,student">🗓 Timetable</button>
+      <button class="tab" data-page="exams"      data-roles="admin,teacher,student">📋 Exams</button>
+      <button class="tab" data-page="fees"       data-roles="admin,student">💰 Fees</button>
+      <button class="tab" data-page="users"      data-roles="admin">🔑 Users <span class="tab-badge" id="reqBadge" hidden>0</span></button>
     </nav>
 
     <main>
@@ -155,12 +159,14 @@
             <select id="subSem" required></select>
             <input id="subName" placeholder="Subject Name" maxlength="60" required>
             <input id="subCode" placeholder="Subject Code (e.g. CS301)" maxlength="12" required>
-            <input id="subTeacher" placeholder="Teacher Name" maxlength="60" required>
+            <select id="subTeacher" title="Teacher"></select>
             <div class="form-actions">
               <button type="submit" class="btn" id="saveSubject">Add Subject</button>
               <button type="button" class="btn grey" id="cancelSubject" hidden>Cancel</button>
             </div>
           </form>
+          <p id="subTeacherNote" class="hint" hidden></p>
+          <p class="hint">Teacher dropdown me wahi teachers aate hain jinka account bana hua hai (Users tab ya signup approval se). Semester list course ki duration ke hisaab se dikhti hai (2 saal = 4 semester).</p>
         </div>
         <div class="box">
           <h2>All Subjects <span class="count" id="subjectCount"></span></h2>
@@ -183,10 +189,11 @@
             <button type="submit" class="btn" id="saveMark">Add Marks</button>
           </form>
           <p id="markHint" class="hint"></p>
+          <p id="teacherNote" class="hint" hidden></p>
         </div>
 
-        <div class="box admin-only" id="bulkBox">
-          <h2>📥 Bulk Marks Entry <span class="count">Admin</span></h2>
+        <div class="box" id="bulkBox">
+          <h2>📥 Bulk Marks Entry <span class="count">Admin / Teacher</span></h2>
           <div class="toolbar">
             <select id="bulkCourse"></select>
             <select id="bulkSem"></select>
@@ -230,8 +237,113 @@
         </div>
       </section>
 
+      <!-- TIMETABLE -->
+      <section id="timetable" class="page">
+        <div class="box admin-only">
+          <h2>Add Class Slot</h2>
+          <form id="ttForm">
+            <select id="ttCourse" required></select>
+            <select id="ttSem" required></select>
+            <select id="ttSubject" required></select>
+            <select id="ttDay" required>
+              <option value="Mon">Monday</option><option value="Tue">Tuesday</option><option value="Wed">Wednesday</option>
+              <option value="Thu">Thursday</option><option value="Fri">Friday</option><option value="Sat">Saturday</option>
+            </select>
+            <label class="field">Start <input id="ttStart" type="time" value="09:00" required></label>
+            <label class="field">End <input id="ttEnd" type="time" value="10:00" required></label>
+            <input id="ttRoom" placeholder="Room (e.g. R101)" maxlength="12">
+            <button class="btn" type="submit">Add Slot</button>
+          </form>
+          <p class="hint">Ek hi course/semester, teacher ya room ke do classes same time par nahi lag sakte. Clash hone par app khud rok deta hai.</p>
+        </div>
+        <div class="box">
+          <h2 id="ttTitle">Weekly Timetable</h2>
+          <div class="toolbar">
+            <select id="ttViewCourse" aria-label="Course"></select>
+            <select id="ttViewSem" aria-label="Semester"></select>
+            <span class="count" id="ttCount">0</span>
+          </div>
+          <div id="ttGrid" class="tt-grid"></div>
+        </div>
+      </section>
+
+      <!-- EXAMS -->
+      <section id="exams" class="page">
+        <div class="box admin-only">
+          <h2>Schedule Exam</h2>
+          <form id="exForm">
+            <select id="exCourse" required></select>
+            <select id="exSem" required></select>
+            <select id="exSubject" required></select>
+            <select id="exType" required>
+              <option value="Mid Term">Mid Term</option><option value="Final">Final</option><option value="Practical">Practical</option>
+            </select>
+            <label class="field">Date <input id="exDate" type="date" required></label>
+            <label class="field">Start <input id="exStart" type="time" value="10:00" required></label>
+            <label class="field">End <input id="exEnd" type="time" value="12:00" required></label>
+            <input id="exRoom" placeholder="Hall / Room" maxlength="20">
+            <button class="btn" type="submit">Schedule Exam</button>
+          </form>
+          <p class="hint">Ek subject ka ek exam type (jaise Mid Term) sirf ek baar lag sakta hai. Same course/semester ke do exams same time par nahi lag sakte.</p>
+        </div>
+        <div class="box">
+          <h2>Exam Schedule <span class="count" id="exCount">0</span></h2>
+          <div class="toolbar">
+            <select id="exViewCourse" aria-label="Course"></select>
+            <select id="exViewSem" aria-label="Semester"></select>
+          </div>
+          <div class="scroll"><table id="exTable"></table></div>
+        </div>
+      </section>
+
+      <!-- FEES (admin manages, student views own) -->
+      <section id="fees" class="page">
+        <div class="cards" id="feeCards"></div>
+        <div class="box admin-only">
+          <h2>Add Fee</h2>
+          <form id="feeForm">
+            <select id="feeTarget" required></select>
+            <input id="feeTitle" placeholder="Fee title (e.g. Tuition Fee Sem 7)" maxlength="60" required>
+            <input id="feeAmount" type="number" min="1" max="1000000" step="1" placeholder="Amount (₹)" required>
+            <label class="field">Due date <input id="feeDue" type="date" required></label>
+            <button class="btn" type="submit">Add Fee</button>
+          </form>
+          <p class="hint">"All students" ya poore course ko select karoge to fee sabke liye ek saath lagegi. Jis student ke paas wahi title ki fee pehle se hai, uske liye dobara nahi banegi.</p>
+        </div>
+        <div class="box admin-only" id="payBox">
+          <h2>Record Payment</h2>
+          <form id="payForm">
+            <select id="payFee" required></select>
+            <input id="payAmount" type="number" min="1" step="1" placeholder="Amount (₹)" required>
+            <select id="payMode"></select>
+            <label class="field">Paid on <input id="payDate" type="date" required></label>
+            <button class="btn" type="submit">Save Payment</button>
+          </form>
+        </div>
+        <div class="box">
+          <h2 id="feeTitleH">Fees <span class="count" id="feeCount">0</span></h2>
+          <div class="toolbar">
+            <input id="feeSearch" placeholder="Search name / roll no / fee...">
+            <select id="feeStatus">
+              <option value="">All status</option><option>Pending</option><option>Partial</option><option>Overdue</option><option>Paid</option>
+            </select>
+            <button class="btn grey admin-only" id="feeCsv">⬇ Export CSV</button>
+          </div>
+          <div class="scroll"><table id="feeTable"></table></div>
+        </div>
+        <div class="box">
+          <h2>Payment History</h2>
+          <div class="scroll"><table id="payTable"></table></div>
+        </div>
+      </section>
+
       <!-- USERS -->
       <section id="users" class="page">
+        <div class="box" id="reqBox">
+          <h2>📩 Signup Requests <span class="count" id="reqCount">0</span></h2>
+          <p class="hint">Student / teacher ne signup kiya to yahan dikhega. Approve karte hi user add ho jaata hai.</p>
+          <div class="scroll"><table id="reqTable"></table></div>
+        </div>
         <div class="box">
           <h2>Add User</h2>
           <form id="userForm">
@@ -246,6 +358,7 @@
             <select id="ustudent" hidden></select>
             <button class="btn" type="submit">Create User</button>
           </form>
+          <p id="userHint" class="hint" hidden>Student login ko uske student record se jodna zaroori hai, tabhi wo apni profile, marks aur attendance dekh paayega. List me sirf wo students hain jinka login abhi nahi bana.</p>
         </div>
         <div class="box">
           <h2>All Users <span class="count" id="userCount"></span></h2>
@@ -254,7 +367,38 @@
       </section>
     </main>
 
-    <footer>Made by Nikhil Maurya & Rajan Navik • B.Tech CSE </footer>
+    <footer>Made by Nikhil • B.Tech CSE • Live Project</footer>
+  </div>
+
+  <!-- ============ SIGNUP (admin approval needed) ============ -->
+  <div id="signupModal" class="overlay" hidden>
+    <div class="dialog">
+      <h2>✨ Create Account</h2>
+      <p class="muted">Request bhejo. Admin approve karega tabhi login chalega.</p>
+      <form id="signupForm" novalidate>
+        <select id="suRole" aria-label="Account type">
+          <option value="student">I am a Student</option>
+          <option value="teacher">I am a Teacher</option>
+        </select>
+        <input id="suName" placeholder="Full Name" maxlength="60" autocomplete="name">
+        <div class="su-group" id="suStudentFields">
+          <input id="suRoll" placeholder="Roll No (this will be your username)" maxlength="20">
+          <select id="suCourse" aria-label="Course"></select>
+          <input id="suEmail" type="email" placeholder="Email (optional)">
+          <input id="suPhone" placeholder="Phone (optional, 10 digits)" inputmode="numeric" maxlength="10">
+        </div>
+        <div class="su-group" id="suTeacherFields" hidden>
+          <input id="suUser" placeholder="Choose a username (a-z, 0-9)" maxlength="20" autocomplete="username">
+        </div>
+        <input id="suPass" type="password" placeholder="Password (min 6)" autocomplete="new-password">
+        <input id="suPass2" type="password" placeholder="Confirm password" autocomplete="new-password">
+        <div class="form-actions">
+          <button class="btn" type="submit">Send Request</button>
+          <button class="btn grey" type="button" id="suCancel">Cancel</button>
+        </div>
+      </form>
+      <p id="suMsg" class="hint"></p>
+    </div>
   </div>
 
   <!-- ============ CHANGE PASSWORD ============ -->
